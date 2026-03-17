@@ -1,6 +1,7 @@
 import os
 import signal
 import time
+import random
 import threading
 import requests
 from flask import Flask, jsonify
@@ -8,11 +9,15 @@ from flask import Flask, jsonify
 app = Flask(__name__)
 
 # Configuration injected via environment variables
-SERVICE_NAME = os.environ.get("SERVICE_NAME", "hello-service")
+SERVICE_NAME = os.environ.get("SERVICE_NAME", "order-service")
 SERVICE_HOST = os.environ.get("SERVICE_HOST", "localhost")
 SERVICE_PORT = int(os.environ.get("SERVICE_PORT", "5000"))
 REGISTRY_URL = os.environ.get("REGISTRY_URL", "http://localhost:8500")
 INSTANCE_ID  = f"{SERVICE_HOST}:{SERVICE_PORT}"
+
+SAMPLE_RESTAURANTS = ["Burger Palace", "Pizza Planet", "Sushi World", "Taco Hub", "Pasta House"]
+SAMPLE_ITEMS       = ["Cheeseburger", "Margherita Pizza", "Spicy Tuna Roll", "Chicken Tacos", "Fettuccine Alfredo"]
+ORDER_STATUSES     = ["Confirmed", "Preparing", "Out for Delivery", "Delivered"]
 
 
 def register():
@@ -25,12 +30,12 @@ def register():
     for attempt in range(10):
         try:
             resp = requests.post(f"{REGISTRY_URL}/register", json=payload, timeout=3)
-            print(f"[SERVICE] Registered as {INSTANCE_ID}: {resp.json()}")
+            print(f"[ORDER-SERVICE] Registered as {INSTANCE_ID}: {resp.json()}")
             return
         except Exception as exc:
-            print(f"[SERVICE] Registry not ready ({exc}), retry {attempt+1}/10 …")
+            print(f"[ORDER-SERVICE] Registry not ready ({exc}), retry {attempt+1}/10 …")
             time.sleep(3)
-    print("[SERVICE] Could not reach registry — running unregistered.")
+    print("[ORDER-SERVICE] Could not reach registry — running unregistered.")
 
 
 def send_heartbeats():
@@ -50,7 +55,7 @@ def deregister():
             json={"name": SERVICE_NAME, "id": INSTANCE_ID},
             timeout=3,
         )
-        print(f"[SERVICE] Deregistered {INSTANCE_ID}")
+        print(f"[ORDER-SERVICE] Deregistered {INSTANCE_ID}")
     except Exception:
         pass
 
@@ -66,27 +71,40 @@ signal.signal(signal.SIGINT,  handle_shutdown)
 
 @app.route("/health")
 def health():
-    return jsonify({"status": "up", "instance": INSTANCE_ID})
+    return jsonify({"status": "up", "instance": INSTANCE_ID, "service": SERVICE_NAME})
 
 
-@app.route("/hello")
-def hello():
+@app.route("/order")
+def place_order():
+    """Simulate placing a new food order."""
+    restaurant = random.choice(SAMPLE_RESTAURANTS)
+    item       = random.choice(SAMPLE_ITEMS)
+    order_id   = f"ORD-{random.randint(10000, 99999)}"
     return jsonify({
-        "message": f"Hello from {SERVICE_NAME}!",
+        "order_id":    order_id,
+        "restaurant":  restaurant,
+        "item":        item,
+        "status":      "Confirmed",
         "instance_id": INSTANCE_ID,
-        "host": SERVICE_HOST,
-        "port": SERVICE_PORT,
-        "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "service":     SERVICE_NAME,
+        "timestamp":   time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     })
 
 
-@app.route("/data")
-def data():
-    import random
+@app.route("/status")
+def order_status():
+    """Simulate checking an existing order's delivery status."""
+    order_id = f"ORD-{random.randint(10000, 99999)}"
+    status   = random.choice(ORDER_STATUSES)
+    eta_mins = random.randint(5, 45)
     return jsonify({
+        "order_id":    order_id,
+        "status":      status,
+        "eta_minutes": eta_mins if status != "Delivered" else 0,
+        "driver":      f"Driver-{random.randint(1, 50)}",
         "instance_id": INSTANCE_ID,
-        "random_value": random.randint(1, 1000),
-        "service": SERVICE_NAME,
+        "service":     SERVICE_NAME,
+        "timestamp":   time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     })
 
 

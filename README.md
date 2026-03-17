@@ -4,7 +4,30 @@ CMPE-273 – Assignment: Service Mesh Discovery
 
 ---
 
+## Demo Video
+
+▶ **[Watch the full demo on Google Drive](https://drive.google.com/file/d/1tUstjD2C-UkX1DDB6avWbV-T_qhvShdb/view?usp=sharing)**
+
+---
+
+## Deliverables
+
+> **Highlighted deliverables for this assignment:**
+>
+> - ✅ **Custom Service Registry** – Flask-based registry with `POST /register`, `GET /services/<name>`, and `DELETE /deregister` endpoints
+> - ✅ **Self-Registration** – Each `order-service` instance registers itself on startup and sends periodic heartbeats every 10 s
+> - ✅ **Stale Instance Purge** – Background thread in registry removes instances silent for > 30 s (auto failover)
+> - ✅ **Client-Side Discovery** – API Gateway queries the registry for live instances and picks one at random (`random.choice`)
+> - ✅ **Load Distribution** – `/call-many` endpoint demonstrates traffic spread across multiple instances
+> - ✅ **Dockerized Deployment** – All services orchestrated with `docker-compose` on a shared `food-delivery-mesh` network
+> - ✅ **Interactive Dashboard** – Browser UI at `localhost:8080` to visualize registry state and call routing in real time
+> - ✅ **Architecture Diagram** – Visual overview of the full service discovery flow (see below)
+
+---
+
 ## Architecture
+
+![Service Discovery Architecture](assets/architecture-diagram.png)
 
 ```
 Browser
@@ -159,6 +182,8 @@ service-discovery/
 ---
 
 ## Demo Video Steps
+
+▶ **[Full demo recording](https://drive.google.com/file/d/1tUstjD2C-UkX1DDB6avWbV-T_qhvShdb/view?usp=sharing)**
 
 1. `docker compose up --build` – watch all 4 containers start.
 2. Open `http://localhost:8500/services` – show both instances registered.
