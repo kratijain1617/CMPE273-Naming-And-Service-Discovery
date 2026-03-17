@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Service Discovery – Architecture Diagram</title>
+<style>
+  body { margin: 0; background: #0f172a; display: flex; flex-direction: column;
+         align-items: center; padding: 40px 20px; font-family: 'Segoe UI', sans-serif; color: #e2e8f0; }
+  h1 { font-size: 1.6rem; margin-bottom: 8px; }
+  p  { color: #94a3b8; margin-bottom: 36px; font-size: .95rem; }
+  svg text { font-family: 'Segoe UI', sans-serif; }
+
+  /* section label */
+  .section-label { fill: #64748b; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+
+  /* legend */
+  .legend { margin-top: 32px; display: flex; gap: 28px; flex-wrap: wrap; justify-content: center; }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: .82rem; color: #94a3b8; }
+  .dot { width: 12px; height: 12px; border-radius: 3px; }
+</style>
+</head>
+<body>
+<h1>&#127760; Microservice Discovery Architecture</h1>
+<p>Client → Registry → Random Instance &nbsp;|&nbsp; Heartbeat keeps registrations alive</p>
+
+<svg width="900" height="560" viewBox="0 0 900 560" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Arrow markers -->
+    <marker id="arr-blue" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0,10 3.5,0 7" fill="#38bdf8"/>
+    </marker>
+    <marker id="arr-green" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0,10 3.5,0 7" fill="#4ade80"/>
+    </marker>
+    <marker id="arr-orange" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0,10 3.5,0 7" fill="#fb923c"/>
+    </marker>
+    <marker id="arr-purple" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0,10 3.5,0 7" fill="#c084fc"/>
+    </marker>
+    <!-- Glow filters -->
+    <filter id="glow-blue" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+
+  <!-- ── Background panels ── -->
+  <!-- Docker network -->
+  <rect x="20" y="20" width="860" height="520" rx="16"
+        fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <text x="44" y="50" class="section-label">Docker Network: service-mesh</text>
+
+  <!-- ─── CLIENT box ─── -->
+  <rect x="50" y="220" width="160" height="100" rx="12"
+        fill="#0c4a6e" stroke="#38bdf8" stroke-width="2"/>
+  <text x="130" y="258" text-anchor="middle" fill="#e0f2fe" font-size="14" font-weight="700">CLIENT</text>
+  <text x="130" y="276" text-anchor="middle" fill="#7dd3fc" font-size="11">Flask App</text>
+  <text x="130" y="292" text-anchor="middle" fill="#7dd3fc" font-size="11">Dashboard UI</text>
+  <text x="130" y="308" text-anchor="middle" fill="#38bdf8" font-size="10">:8080</text>
+
+  <!-- ─── REGISTRY box ─── -->
+  <rect x="360" y="80" width="180" height="110" rx="12"
+        fill="#1c1917" stroke="#f59e0b" stroke-width="2.5"/>
+  <text x="450" y="118" text-anchor="middle" fill="#fef3c7" font-size="14" font-weight="700">SERVICE REGISTRY</text>
+  <text x="450" y="136" text-anchor="middle" fill="#fcd34d" font-size="11">Custom Flask Registry</text>
+  <text x="450" y="152" text-anchor="middle" fill="#fcd34d" font-size="10">POST /register</text>
+  <text x="450" y="166" text-anchor="middle" fill="#fcd34d" font-size="10">GET  /services/:name</text>
+  <text x="450" y="180" text-anchor="middle" fill="#f59e0b" font-size="10">:8500</text>
+
+  <!-- ─── SERVICE-1 box ─── -->
+  <rect x="650" y="160" width="180" height="110" rx="12"
+        fill="#14532d" stroke="#4ade80" stroke-width="2"/>
+  <text x="740" y="198" text-anchor="middle" fill="#dcfce7" font-size="14" font-weight="700">SERVICE — 1</text>
+  <text x="740" y="216" text-anchor="middle" fill="#86efac" font-size="11">hello-service</text>
+  <text x="740" y="232" text-anchor="middle" fill="#86efac" font-size="11">GET /hello  /data</text>
+  <text x="740" y="248" text-anchor="middle" fill="#86efac" font-size="11">Heartbeat ♥ 10s</text>
+  <text x="740" y="264" text-anchor="middle" fill="#4ade80" font-size="10">:5001 → 5000</text>
+
+  <!-- ─── SERVICE-2 box ─── -->
+  <rect x="650" y="320" width="180" height="110" rx="12"
+        fill="#14532d" stroke="#4ade80" stroke-width="2"/>
+  <text x="740" y="358" text-anchor="middle" fill="#dcfce7" font-size="14" font-weight="700">SERVICE — 2</text>
+  <text x="740" y="376" text-anchor="middle" fill="#86efac" font-size="11">hello-service</text>
+  <text x="740" y="392" text-anchor="middle" fill="#86efac" font-size="11">GET /hello  /data</text>
+  <text x="740" y="408" text-anchor="middle" fill="#86efac" font-size="11">Heartbeat ♥ 10s</text>
+  <text x="740" y="424" text-anchor="middle" fill="#4ade80" font-size="10">:5002 → 5000</text>
+
+  <!-- ══ Flow arrows ══ -->
+
+  <!-- 1. Client → Registry: discover -->
+  <line x1="210" y1="255" x2="358" y2="165"
+        stroke="#38bdf8" stroke-width="2" stroke-dasharray="6,4"
+        marker-end="url(#arr-blue)"/>
+  <text x="268" y="198" fill="#38bdf8" font-size="11" transform="rotate(-27,268,198)">① discover</text>
+
+  <!-- 2. Registry → Client: instance list -->
+  <line x1="358" y1="180" x2="212" y2="268"
+        stroke="#38bdf8" stroke-width="2"
+        marker-end="url(#arr-blue)"/>
+  <text x="258" y="245" fill="#38bdf8" font-size="11" transform="rotate(-27,258,245)">② instance list</text>
+
+  <!-- 3. Client → Service-1 (random pick) -->
+  <line x1="210" y1="248" x2="648" y2="218"
+        stroke="#4ade80" stroke-width="2.5"
+        marker-end="url(#arr-green)"/>
+  <text x="390" y="222" fill="#4ade80" font-size="11">③ random call</text>
+
+  <!-- 4. Client → Service-2 (alternate) -->
+  <line x1="210" y1="268" x2="648" y2="375"
+        stroke="#4ade80" stroke-width="2.5" stroke-dasharray="8,4"
+        marker-end="url(#arr-green)"/>
+  <text x="370" y="348" fill="#4ade80" font-size="11">③ random call</text>
+
+  <!-- 5. Service-1 → Registry: register + heartbeat -->
+  <line x1="650" y1="200" x2="542" y2="152"
+        stroke="#fb923c" stroke-width="1.8"
+        marker-end="url(#arr-orange)"/>
+  <text x="582" y="165" fill="#fb923c" font-size="10">register</text>
+
+  <!-- 6. Service-2 → Registry: register + heartbeat -->
+  <line x1="650" y1="360" x2="542" y2="185"
+        stroke="#fb923c" stroke-width="1.8"
+        marker-end="url(#arr-orange)"/>
+  <text x="572" y="295" fill="#fb923c" font-size="10">register</text>
+
+  <!-- 7. Heartbeat arrows (small, dashed) -->
+  <line x1="652" y1="215" x2="544" y2="162"
+        stroke="#fb923c" stroke-width="1" stroke-dasharray="4,3"
+        marker-end="url(#arr-orange)"/>
+  <line x1="652" y1="373" x2="544" y2="188"
+        stroke="#fb923c" stroke-width="1" stroke-dasharray="4,3"
+        marker-end="url(#arr-orange)"/>
+
+  <!-- ── Stale instance purge label ── -->
+  <rect x="340" y="220" width="170" height="40" rx="8" fill="#292524" stroke="#78716c" stroke-width="1"/>
+  <text x="425" y="237" text-anchor="middle" fill="#a8a29e" font-size="10">Stale Instance Purge</text>
+  <text x="425" y="252" text-anchor="middle" fill="#a8a29e" font-size="10">background thread / 10s</text>
+
+  <!-- ── User / Browser ── -->
+  <rect x="50" y="430" width="160" height="60" rx="10" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+  <text x="130" y="458" text-anchor="middle" fill="#94a3b8" font-size="13" font-weight="600">BROWSER</text>
+  <text x="130" y="476" text-anchor="middle" fill="#64748b" font-size="10">localhost:8080</text>
+  <line x1="130" y1="430" x2="130" y2="320" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5,3"
+        marker-end="url(#arr-purple)"/>
+  <text x="136" y="390" fill="#94a3b8" font-size="10">HTTP</text>
+
+  <!-- ── Seq numbers legend ── -->
+  <text x="44" y="510" fill="#64748b" font-size="10">
+    Flow: ① Client queries registry  ② Registry returns live instances  ③ Client picks random instance &amp; calls it
+  </text>
+  <text x="44" y="526" fill="#64748b" font-size="10">
+    Services self-register on startup and send heartbeats every 10s. Registry purges stale entries after 30s.
+  </text>
+
+</svg>
+
+<div class="legend">
+  <div class="legend-item"><div class="dot" style="background:#38bdf8"></div> Discovery (Client ↔ Registry)</div>
+  <div class="legend-item"><div class="dot" style="background:#4ade80"></div> Service Call (Client → Instance)</div>
+  <div class="legend-item"><div class="dot" style="background:#fb923c"></div> Registration / Heartbeat</div>
+  <div class="legend-item"><div class="dot" style="background:#c084fc"></div> Browser → Client</div>
+</div>
+</body>
+</html>
